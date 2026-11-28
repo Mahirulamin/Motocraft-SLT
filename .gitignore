@@ -1,0 +1,40 @@
+# Local session logs and scratch files
+*.jsonl
+chrome_out.txt
+audit_screenshots/
+memory/
+config/
+_site/
+
+# Dependencies (not used by this static site)
+node_modules/
+pnpm-lock.yaml
+yarn.lock
+package-lock.json
+package-lock.yaml
+
+# Environment variables
+.env*
+*.env
+
+# Build outputs
+/dist
+/.next
+/out
+
+# Local overrides
+.figma-local-files/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Deployment caches
+.github/workflows/*.retry-cache.json
