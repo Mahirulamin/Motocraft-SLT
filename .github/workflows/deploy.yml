@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -R assets policies _site/
-          cp index.html shop.html spare-parts.html about.html contact.html faq.html 404.html _site/
+          cp index.html shop.html spare-parts.html about.html contact.html faq.html 404.html admin.html _site/
           touch _site/.nojekyll
 
       - name: Configure GitHub Pages

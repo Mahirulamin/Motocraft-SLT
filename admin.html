@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MotoCraft SLT — Admin Dashboard</title>
+  <link rel="icon" type="image/webp" href="assets/images/logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Login Modal -->
+  <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <header class="modal-header">
+          <h2 id="loginModalTitle">MotoCraft SLT Admin</h2>
+          <button class="modal-close" aria-label="Close login modal" onclick="closeLoginModal()">&times;</button>
+        </header>
+        <main class="modal-body">
+          <form id="loginForm" novalidate>
+            <div class="form-group">
+              <label for="username" class="form-label">Username</label>
+              <input type="text" id="username" class="form-input" required autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label for="password" class="form-label">Password</label>
+              <input type="password" id="password" class="form-input" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Sign In</button>
+            <p class="form-footer text-center mt-3">
+              <a href="#" onclick="resetPassword()" class="link-forgot">Forgot password?</a>
+            </p>
+          </form>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Page -->
+  <div class="dashboard" id="dashboard" style="display: none;">
+    <header class="navbar">
+      <a class="navbar-brand" href="index.html">
+        <img src="assets/images/logo.webp" width="42" height="42" alt="">
+        <span class="brand-text">MotoCraft <span>SLT</span></span>
+      </a>
+      <button class="navbar-toggler" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <span></span><span></span><span></span>
+      </button>
+    </header>
+
+    <div class="sidebar" id="sidebar">
+      <h3>MotoCraft SLT</h3>
+      <nav>
+        <ul>
+          <li><a href="#overview" onclick="showSection('overview')">Dashboard</a></li>
+          <li><a href="#products" onclick="showSection('products')">Products</a></li>
+          <li><a href="#categories" onclick="showSection('categories')">Categories</a></li>
+          <li><a href="#models" onclick="showSection('models')">Models</a></li>
+          <li><a href="#" onclick="logoutAdmin()" class="logout-link">Logout</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <main id="main" role="main">
+      <!-- Overview Section -->
+      <section id="overview" class="section" style="display: block;">
+        <div class="container">
+          <div class="row">
+            <div class="col-md-3 col-sm-6 mb-3">
+              <div class="card stat-card">
+                <div class="card-body">
+                  <h4 class="card-title">Total Products</h4>
+                  <p class="card-value" id="total-products">0</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+              <div class="card stat-card">
+                <div class="card-body">
+                  <h4 class="card-title">Accessories</h4>
+                  <p class="card-value" id="total-accessories">0</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+              <div class="card stat-card">
+                <div class="card-body">
+                  <h4 class="card-title">Spare Parts</h4>
+                  <p class="card-value" id="total-spare-parts">0</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+              <div class="card stat-card">
+                <div class="card-body">
+                  <h4 class="card-title">Motorcycle Models</h4>
+                  <p class="card-value" id="total-models">0</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-4">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h4 class="card-title">Recently Added Products</h4>
+                </div>
+                <div class="card-body p-0" id="recent-products">
+                  <p class="text-center text-muted py-3">Loading products...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products Section -->
+      <section id="products" class="section" style="display: none;">
+        <div class="container">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Product Management</h2>
+            <button class="btn btn-success" onclick="showAddProductForm()">Add Product</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Brand</th>
+                  <th>Model</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="products-table">
+                <tr><td colspan="8" class="text-center text-muted">Loading products...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add/Edit Product Form -->
+      <section id="product-form" class="section" style="display: none;">
+        <div class="container">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 id="form-title">Add Product</h2>
+            <button class="btn btn-outline" onclick="closeProductForm()">Close</button>
+          </div>
+          <form id="productForm" novalidate>
+            <input type="hidden" id="product-id">
+            
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="product-name" class="form-label">Product Name <span class="text-danger">*</span></label>
+                  <input type="text" id="product-name" class="form-input" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="product-type" class="form-label">Product Type <span class="text-danger">*</span></label>
+                  <select id="product-type" class="form-select" onchange="toggleProductTypeFields()">
+                    <option value="accessory">Accessory</option>
+                    <option value="spare-part">Spare Part</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="product-category" class="form-label">Category <span class="text-danger">*</span></label>
+                  <select id="product-category" class="form-select" disabled>
+                    <option value="">Select type first</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="product-brand" class="form-label">Brand <span class="text-danger">*</span></label>
+                  <select id="product-brand" class="form-select" disabled>
+                    <option value="">Select type first</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="product-model" class="form-label">Motorcycle Model</label>
+                  <select id="product-model" class="form-select" disabled>
+                    <option value="">Select type first</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="product-description" class="form-label">Description</label>
+                  <textarea id="product-description" class="form-textarea" rows="3"></textarea>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="product-image" class="form-label">Product Image</label>
+                  <input type="file" id="product-image" class="form-input" accept="image/jpeg,image/png,image/webp">
+                  <small class="text-muted">JPEG, PNG, WebP. Max 2 MB.</small>
+                </div>
+              </div>
+              <div class="row g-2">
+                <div class="col-6">
+                  <div class="form-group">
+                    <label for="product-price-type" class="form-label">Pricing Mode <span class="text-danger">*</span></label>
+                    <select id="product-price-type" class="form-select">
+                      <option value="contact">Contact for Price</option>
+                      <option value="fixed">Fixed Price</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-group" id="fixed-price-group" style="display: none;">
+                    <label for="product-price" class="form-label">Price (BDT) <span class="text-danger">*</span></label>
+                    <input type="number" id="product-price" class="form-input" min="1" step="100">
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="product-status" class="form-label">Status <span class="text-danger">*</span></label>
+                  <select id="product-status" class="form-select">
+                    <option value="active">Active</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            <div class="text-end">
+              <button type="submit" class="btn btn-primary me-2">Save Product</button>
+              <button type="button" class="btn btn-outline" onclick="closeProductForm()">Close</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
