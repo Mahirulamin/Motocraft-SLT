@@ -8,9 +8,26 @@
 let adminToken = null;
 let adminUsername = null;
 
+/* --- API Base URL ---
+   Read from <meta name="api-base"> tag in admin.html.
+   The Cloudflare Worker API is cross-origin; all admin API calls
+   must use this base URL since the dashboard is hosted on GitHub Pages.
+*/
+let apiBaseUrl = (function() {
+  const metaBase = document.querySelector('meta[name="api-base"]');
+  return metaBase ? metaBase.content : 'https://cloudflare-workers.painted-alder.workers.dev';
+})();
+
 /* --- DOM Elements (lazy references) --- */
 function $(sel) { return document.querySelector(sel); }
 function $$(sel) { return document.querySelectorAll(sel); }
+
+/* --- API URL builder ---
+   Prepends the base API URL (from meta tag or default) to a path.
+*/
+function apiUrl(path) {
+  return apiBaseUrl + path;
+}
 
 /* --- Authentication System ---
 
@@ -32,16 +49,23 @@ function $$(sel) { return document.querySelectorAll(sel); }
 async function attemptLogin() {
   const username = $('#username').value.trim();
   const password = $('#password').value.trim();
+  const secret = $('#secret').value.trim();
   if (!username || !password) { showAlert('login', 'Please enter both username and password.', 'error'); return; }
 
-  const resp = await fetch('/api/admin/login', {
+  const payload = { username, password };
+  if (secret) payload.secret = secret;
+
+  const resp = await fetch(apiUrl('/api/admin/login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password })
+    body: JSON.stringify(payload)
   });
   const data = await resp.json();
 
   if (!resp.ok) { showAlert('login', data.error || 'Login failed', 'error'); return; }
+
+  // Clear bootstrap secret immediately after submission (do not persist in storage)
+  $('#secret').value = '';
 
   // Store token and username in sessionStorage (not localStorage)
   adminToken = data.token;
@@ -63,7 +87,7 @@ async function logoutAdmin() {
   if (adminToken) {
     // Server-side: revoke session in D1
     try {
-      await fetch('/api/admin/logout', {
+      await fetch(apiUrl('/api/admin/logout'), {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${adminToken}` }
       }).catch(() => {}); // best-effort
@@ -111,7 +135,7 @@ function showSection(sectionId) {
 /* --- Dashboard Statistics --- */
 async function loadDashboardStats() {
   try {
-    const resp = await fetch('/api/admin/session', {
+    const resp = await fetch(apiUrl('/api/admin/session'), {
       headers: { 'Authorization': `Bearer ${adminToken}` }
     });
     if (!resp.ok) throw new Error('Session invalid');
@@ -132,7 +156,7 @@ async function loadProductsTable() {
   table.innerHTML = '<tr><td class="text-center text-muted">Loading products...</td></tr>';
 
   try {
-    const resp = await fetch('/api/admin/products', {
+    const resp = await fetch(apiUrl('/api/admin/products'), {
       headers: { 'Authorization': `Bearer ${adminToken}` }
     });
     if (!resp.ok) throw new Error('Failed to load products');
@@ -269,7 +293,7 @@ async function uploadProductImage(file) {
   formData.append('file', file);
 
   try {
-    const resp = await fetch('/api/admin/upload', {
+    const resp = await fetch(apiUrl('/api/admin/upload'), {
       method: 'POST',
       body: formData
       // Crucial: Do NOT set Content-Type; let browser set it for FormData
@@ -326,7 +350,7 @@ document.getElementById('productForm').addEventListener('submit', async function
   if (imageUrl) payload.image_url = imageUrl;
 
   const method = id ? 'PUT' : 'POST';
-  const endpoint = id ? `/api/admin/products/${id}` : '/api/admin/products';
+  const endpoint = id ? apiUrl(`/api/admin/products/${id}`) : apiUrl('/api/admin/products');
   const token = adminToken;
 
   showAlert('form', 'Saving product...', 'success');
@@ -367,7 +391,7 @@ async function restoreProduct(id) {
 
 async function toggleProductStatus(id, newStatus, action) {
   if (!adminToken) return;
-  const resp = await fetch(`/api/admin/products/${id}/${action}`, {
+  const resp = await fetch(apiUrl(`/api/admin/products/${id}/${action}`), {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${adminToken}` }
   });
@@ -381,7 +405,7 @@ async function toggleProductStatus(id, newStatus, action) {
 async function deleteProduct(id) {
   if (!confirm(`Permanently delete product ID ${id}?`)) return;
   if (!adminToken) return;
-  const resp = await fetch(`/api/admin/products/${id}`, {
+  const resp = await fetch(apiUrl(`/api/admin/products/${id}`), {
     method: 'DELETE',
     headers: { 'Authorization': `Bearer ${adminToken}` }
   });
@@ -394,7 +418,7 @@ async function deleteProduct(id) {
 
 /* --- Product Editing --- */
 function editProduct(id) {
-  fetch(`/api/admin/products/${id}`, {
+  fetch(apiUrl(`/api/admin/products/${id}`), {
     headers: { 'Authorization': `Bearer ${adminToken}` }
   }).then(r => r.json()).then(product => {
     showEditProductForm(product);
@@ -439,6 +463,20 @@ function showAlert(area, message, type) {
 /* --- Initialization on Page Load --- */
 document.addEventListener('DOMContentLoaded', function() {
   loadCategories();
+
+  // Show/hide bootstrap secret field based on first-time setup toggle
+  const firstTimeCheckbox = $('#first-time');
+  const secretField = $('#secret-field');
+  if (firstTimeCheckbox && secretField) {
+    firstTimeCheckbox.addEventListener('change', function() {
+      if (this.checked) {
+        secretField.style.display = 'block';
+      } else {
+        secretField.style.display = 'none';
+        $('#secret').value = '';
+      }
+    });
+  }
 
   // Check auth state (login required)
   checkAuthState();

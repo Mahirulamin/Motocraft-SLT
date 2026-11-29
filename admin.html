@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/admin.css">
+  <meta name="api-base" content="https://cloudflare-workers.painted-alder.workers.dev">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,6 +31,14 @@
             <div class="form-group">
               <label for="password" class="form-label">Password</label>
               <input type="password" id="password" class="form-input" required autocomplete="current-password">
+            </div>
+            <div class="form-group">
+              <label for="first-time" class="form-label">First-time setup?</label>
+              <input type="checkbox" id="first-time" class="form-checkbox">
+            </div>
+            <div id="secret-field" style="display: none; margin-top: 0.5rem;">
+              <label for="secret" class="form-label">Bootstrap Secret</label>
+              <input type="password" id="secret" class="form-input" required autocomplete="new-password">
             </div>
             <button type="submit" class="btn btn-primary w-100">Sign In</button>
             <p class="form-footer text-center mt-3">
