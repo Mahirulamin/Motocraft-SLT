@@ -14,7 +14,7 @@
 -- */
 
 /* --- Global Config (set by <script> or HTML meta) --- */
-let apiBaseUrl = 'https://cloudflare-workers.painted-alder.workers.dev'; // TODO: set via environment or meta tag
+let apiBaseUrl = 'https://moto-construct-slt.freezing-dogwood.workers.dev'; // TODO: set via environment or meta tag
 // If a <meta> tag exists, override:
 const metaBase = document.querySelector('meta[name="api-base"]');
 if (metaBase) apiBaseUrl = metaBase.content;
